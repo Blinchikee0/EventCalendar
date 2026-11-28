@@ -1,123 +1,52 @@
-# 📅 Календарь ИТ-событий · Актобе 2026–2027
+# IT Events Calendar, Aktobe 2026-2027
 
-Интерактивный календарь для просмотра и добавления мероприятий: олимпиад по
-информатике / математике / физике и летних ИТ-конкурсов, хакатонов и Kaggle-
-соревнований, доступных школьникам и специалистам из Актобе.
+An interactive calendar of olympiads, hackathons, Kaggle competitions and other IT events available to students and developers in Aktobe, Kazakhstan. Visitors can browse 44 collected events and add their own.
 
-Данные (44 события) собраны из двух аналитических отчётов:
-«Олимпиады по информатике в Актобе» и «Летние ИТ-конкурсы в Актобе».
+**Live:** https://blinchikee0.github.io/EventCalendar/
 
-## ✨ Возможности
+The interface is in Russian because it was made for local students. Русская версия описания: [README.ru.md](README.ru.md)
 
-- **Календарь и список** — два режима просмотра (месячная сетка и хронологическая лента).
-- **Карточки событий** с полными характеристиками: сроки, формат, место, призовой фонд, ссылка на первоисточник, подробное описание.
-- **Добавление / редактирование / удаление** своих событий (с обложкой-картинкой).
-- **Поиск** и **фильтр по категориям** (ИИ, спортивное программирование, хакатоны, стартапы, гранты и др.).
-- **Firebase Firestore** — облачное хранилище с синхронизацией в реальном времени между устройствами. Пока Firebase не настроен — данные хранятся в `localStorage` браузера.
-- Готово к деплою на **Render** через **GitHub**.
+## Features
 
-## 📂 Структура проекта
+- Two views: a month grid and a chronological list
+- Event cards with dates, format, location, prize fund, link to the source and a full description
+- Add, edit and delete your own events, with a cover image
+- Search and category filters (AI, competitive programming, hackathons, startups, grants and more)
+- Cloud storage in Firebase Firestore with real-time sync between devices
+- Works without any backend too: until Firebase is configured, data is kept in the browser's localStorage
+- Ready to deploy on GitHub Pages or Render (`render.yaml` included)
 
-```
-index.html          — разметка страницы
-styles.css          — стили
-app.js              — вся логика (календарь, модалки, хранилище)
-seed-events.js      — 44 события из документов (загружаются при первом запуске)
-firebase-config.js  — сюда вставляется конфигурация Firebase
-firestore.rules     — правила безопасности Firestore
-render.yaml         — конфигурация деплоя на Render
-```
+## Stack
 
-## ▶️ Запуск
+Plain HTML, CSS and JavaScript (no framework, no build step), Firebase Firestore, Render / GitHub Pages
 
-Просто **дважды кликните по `index.html`** — сайт откроется в браузере и сразу
-заработает (localhost не нужен). Обложки событий подгружаются из интернета,
-поэтому нужно интернет-соединение. Без настроенного Firebase события
-сохраняются в `localStorage` браузера.
+## Run locally
 
-Локальный сервер нужен только если планируете подключать Firebase (некоторым
-браузерам удобнее `http://`, чем `file://`):
+Open `index.html` in a browser. That's it.
+
+If you want to connect Firebase, serve the folder over http:
 
 ```bash
 python -m http.server 8000
 ```
 
-## 🔥 Настройка Firebase (облачное сохранение)
+## Connect Firebase
 
-1. Откройте [console.firebase.google.com](https://console.firebase.google.com/) → **Add project**.
-2. В проекте: **Build → Firestore Database → Create database** → регион `eur3`/ближайший → **Start in test mode** (позже ужесточите правила, см. `firestore.rules`).
-3. **Project settings (⚙️) → General → Your apps → Web (`</>`)** → зарегистрируйте приложение. Firebase покажет объект `firebaseConfig`.
-4. Скопируйте значения в файл **`firebase-config.js`** (замените все `PASTE_…`):
+1. Create a project in the [Firebase console](https://console.firebase.google.com/) and add a Firestore database.
+2. Register a web app and copy its `firebaseConfig`.
+3. Paste the values into `firebase-config.js` instead of the `PASTE_...` placeholders.
+4. Reload the page. On the first start the 44 seed events are uploaded to the `events` collection.
 
-   ```js
-   window.FIREBASE_CONFIG = {
-     apiKey: "AIza…",
-     authDomain: "ваш-проект.firebaseapp.com",
-     projectId: "ваш-проект",
-     storageBucket: "ваш-проект.appspot.com",
-     messagingSenderId: "1234567890",
-     appId: "1:1234567890:web:abcdef"
-   };
-   ```
+The web config keys are not secret, access is controlled by `firestore.rules`. Before making the site public, switch the rules to `allow write: if request.auth != null;` and enable Firebase Authentication.
 
-5. Перезагрузите сайт — в шапке появится значок **☁ Firebase**. При первом запуске
-   44 события автоматически загрузятся в коллекцию `events`.
+## Files
 
-> Эти ключи предназначены для клиента и **не являются секретом** — доступ к данным
-> ограничивают правила безопасности Firestore (`firestore.rules`), а не сам ключ.
-> Поэтому `firebase-config.js` можно спокойно коммитить в репозиторий.
-
-## 🚀 Деплой: GitHub + Render
-
-### Шаг 1. Отдельный репозиторий на GitHub
-
-Эта папка вложена в другой git-репозиторий, поэтому создайте для календаря
-**свой** репозиторий:
-
-```bash
-cd "путь/к/EventCalendar"
-git init
-git add .
-git commit -m "Календарь ИТ-событий Актобе"
-git branch -M main
-git remote add origin https://github.com/ВАШ_ЛОГИН/event-calendar.git
-git push -u origin main
 ```
-
-(Сначала создайте пустой репозиторий `event-calendar` на GitHub.)
-
-### Шаг 2. Render
-
-**Вариант А — через Blueprint (`render.yaml`, проще):**
-
-1. [dashboard.render.com](https://dashboard.render.com/) → **New → Blueprint**.
-2. Подключите GitHub-репозиторий. Render прочитает `render.yaml` и создаст статический сайт.
-3. **Apply** — через минуту сайт будет доступен по адресу `https://event-calendar.onrender.com`.
-
-**Вариант Б — вручную:**
-
-1. **New → Static Site** → выберите репозиторий.
-2. Настройки:
-   - **Build Command:** оставьте пустым (или `echo ok`)
-   - **Publish Directory:** `.`
-3. **Create Static Site**.
-
-Любой `git push` в ветку `main` автоматически передеплоит сайт.
-
-## 🔒 Перед публикацией
-
-По умолчанию `firestore.rules` разрешает запись всем (удобно для старта, но любой
-посетитель сможет менять события). Для публичного сайта откройте `firestore.rules`,
-включите вариант `allow write: if request.auth != null;`, настройте **Firebase
-Authentication** и опубликуйте правила через консоль Firebase или Firebase CLI:
-
-```bash
-firebase deploy --only firestore:rules
+index.html          page layout
+styles.css          styles
+app.js              calendar, modals, storage logic
+seed-events.js      the 44 collected events
+firebase-config.js  Firebase settings
+firestore.rules     Firestore security rules
+render.yaml         Render deploy config
 ```
-
-## 🗂 Управление событиями
-
-- Клик по дню → **Добавить событие**.
-- Клик по событию → просмотр, **Редактировать** или **Удалить**.
-- Кнопка ⟳ в шапке — заново загрузить 44 события из `seed-events.js`.
-- Диапазон календаря: **июль 2026 — август 2027** (задаётся в `app.js`: `MIN_DATE` / `MAX_DATE`).
