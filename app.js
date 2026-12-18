@@ -88,12 +88,12 @@ const Store = (function(){
     if (mode === "firebase") {
       col.onSnapshot(async (snap) => {
         items = snap.docs.map(d => Object.assign({ id:d.id }, d.data()));
-        await maybeSeed();
+        if (!snap.metadata.fromCache) { await maybeSeed(); await maybeAddNew(); }
         if (renderCb) renderCb();
       }, (err) => { console.error("Firestore error", err); });
     } else {
       loadLocal();
-      maybeSeed().then(() => { if (renderCb) renderCb(); });
+      maybeSeed().then(maybeAddNew).then(() => { if (renderCb) renderCb(); });
     }
   }
 
@@ -104,6 +104,19 @@ const Store = (function(){
     seededChecked = true;
     await seedAll(window.SEED_EVENTS || []);
     lsSet(SEED_FLAG, "1");
+  }
+
+  /* Досылает новую партию событий (seed-events-2027.js) в уже заполненный календарь.
+     Добавляет, только если в хранилище нет ни одного события партии, —
+     поэтому правки и удаления пользователей не перезаписываются. */
+  let newChecked = false;
+  async function maybeAddNew(){
+    if (newChecked) return;
+    newChecked = true;
+    const batch = window.SEED_NEW_EVENTS || [];
+    const ids = new Set(batch.map(e => e.id));
+    if (!items.length || items.some(x => ids.has(x.id))) return;
+    await seedAll(batch);
   }
 
   async function seedAll(seed){
